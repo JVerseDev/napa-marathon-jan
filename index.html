@@ -1,0 +1,796 @@
+<title>Road to Napa</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: one focused column per view; today = giant uppercase hero + log card; tabs top on desktop, bottom on phone. */
+:root{
+  --bg:#ffffff; --fg:#111111; --muted:#707072; --line:#e5e5e5; --surface:#f5f5f5; --surface-2:#ececec;
+  --volt:#d7ff3a; --on-volt:#111111; --volt-ink:#4d6000;
+  --ph1:#c9ccd1; --ph2:#8d9198; --ph3:#111111; --ph4:#d7ff3a;
+  --z1:#5aa9ff; --z2:#22b573; --z3:#e0a800; --z4:#f2711c; --z5:#e5383b;
+  --miss:#e5383b; --scrim:rgba(17,17,17,.45);
+  --display:"Anton","Impact","Arial Narrow Bold",sans-serif;
+  --body:"Inter",-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --r:14px; --ease:150ms cubic-bezier(.2,.7,.2,1);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0b0b0b; --fg:#f5f5f5; --muted:#9a9a9c; --line:#262626; --surface:#161616; --surface-2:#202020;
+  --volt:#d7ff3a; --on-volt:#111111; --volt-ink:#d7ff3a;
+  --ph1:#3a3c40; --ph2:#6f737a; --ph3:#f5f5f5; --ph4:#d7ff3a; --scrim:rgba(0,0,0,.6); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0b0b0b; --fg:#f5f5f5; --muted:#9a9a9c; --line:#262626; --surface:#161616; --surface-2:#202020;
+  --volt:#d7ff3a; --on-volt:#111111; --volt-ink:#d7ff3a;
+  --ph1:#3a3c40; --ph2:#6f737a; --ph3:#f5f5f5; --ph4:#d7ff3a; --scrim:rgba(0,0,0,.6); color-scheme:dark}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+h1,h2,h3{margin:0;text-wrap:balance}
+p{margin:0}
+.wrap{max-width:1100px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.disp{font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.005em;line-height:.92}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.muted{color:var(--muted)}
+
+/* Header + nav */
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:24px;height:60px}
+.brand{display:flex;align-items:baseline;gap:10px;text-decoration:none;color:inherit;margin-right:auto}
+.brand b{font-family:var(--display);font-size:22px;font-weight:400;text-transform:uppercase;letter-spacing:.01em}
+.brand span{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+nav.tabs{display:flex;gap:4px}
+nav.tabs a{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;text-decoration:none;color:var(--fg);font-weight:600;font-size:14px;transition:background var(--ease)}
+nav.tabs a:hover{background:var(--surface)}
+nav.tabs a[aria-current="page"]{background:var(--fg);color:var(--bg)}
+nav.tabs svg{width:20px;height:20px;display:none}
+.theme-btn{border:1px solid var(--line);background:transparent;border-radius:999px;width:38px;height:38px;display:grid;place-items:center}
+.theme-btn svg{width:18px;height:18px}
+
+main{padding-block:28px 64px}
+section.view{display:flex;flex-direction:column;gap:40px}
+
+/* Today hero */
+.daynav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.daynav .eyebrow{margin-right:auto}
+.icon-btn{width:44px;height:44px;border-radius:999px;border:1px solid var(--line);background:var(--bg);display:grid;place-items:center;transition:background var(--ease)}
+.icon-btn:hover{background:var(--surface)}
+.icon-btn:disabled{opacity:.35;cursor:default}
+.icon-btn svg{width:18px;height:18px}
+.pill-btn{height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-weight:600;font-size:14px}
+.pill-btn:hover{background:var(--surface)}
+.banner{padding:14px 18px;border-radius:var(--r);background:var(--surface);font-weight:500}
+.banner b{font-weight:700}
+
+.today{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:40px;align-items:start}
+.hero{display:flex;flex-direction:column;gap:22px;min-width:0}
+.hero h1{font-size:clamp(52px,9vw,112px)}
+.hero .bigmiles{display:flex;align-items:baseline;gap:10px}
+.hero .bigmiles .n{font-family:var(--display);font-size:clamp(72px,13vw,160px);line-height:.85}
+.hero .bigmiles .u{font-family:var(--display);font-size:clamp(24px,3.4vw,40px);text-transform:uppercase}
+.hero .desc{font-size:17px;line-height:1.55;max-width:62ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px;border-radius:999px;background:var(--surface);font-size:13px;font-weight:600;white-space:nowrap}
+.chip i{width:8px;height:8px;border-radius:50%;display:inline-block;background:var(--muted)}
+.note{display:flex;gap:12px;padding-top:18px;border-top:1px solid var(--line);font-size:14px}
+.note .eyebrow{flex:none;padding-top:1px}
+.hero.done .bigmiles .n{color:var(--fg);background:var(--volt);color:var(--on-volt);padding:0 .08em;border-radius:6px}
+.race-hero h1{background:var(--volt);color:var(--on-volt);padding:.12em .14em .06em;border-radius:8px;display:inline-block}
+
+/* Log card */
+.card{background:var(--surface);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:18px;min-width:0}
+.card h2{font-family:var(--display);font-weight:400;font-size:26px;text-transform:uppercase}
+.done-btn{width:100%;height:60px;border-radius:999px;border:2px solid var(--fg);background:var(--fg);color:var(--bg);font-weight:800;font-size:15px;letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:10px;transition:background var(--ease),color var(--ease),border-color var(--ease),transform 80ms}
+.done-btn:active{transform:scale(.98)}
+.done-btn[aria-pressed="true"]{background:var(--volt);border-color:var(--volt);color:var(--on-volt)}
+.done-btn svg{width:20px;height:20px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field.full{grid-column:1/-1}
+.field label,.field .lbl{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.field input,.field textarea,.field select{width:100%;min-height:46px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;font-size:16px}
+.field textarea{min-height:84px;resize:vertical}
+.field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:var(--fg)}
+.rpe{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.rpe button{height:40px;border:1px solid var(--line);background:var(--bg);border-radius:8px;font-weight:700;font-size:14px;padding:0;transition:background var(--ease)}
+.rpe button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.saved{font-size:12px;color:var(--muted);min-height:18px}
+
+.fuel{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 18px;padding:20px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.fuel .eyebrow{grid-row:span 9;padding-top:2px;min-width:90px}
+.fuel h3{font-size:16px;font-weight:700}
+.fuel ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:14px}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border-top:1px solid var(--fg)}
+.stat{padding:16px 16px 4px 0;display:flex;flex-direction:column;gap:6px;min-width:0}
+.stat + .stat{padding-left:16px;border-left:1px solid var(--line)}
+.stat .v{font-family:var(--display);font-size:clamp(30px,4.2vw,48px);line-height:1}
+.stat .v small{font-size:.45em;color:var(--muted);margin-left:4px}
+.stat .k{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
+/* Section heads */
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid var(--fg)}
+.sec-head h2{font-family:var(--display);font-weight:400;font-size:clamp(34px,5vw,56px);text-transform:uppercase;line-height:.95}
+.sec-head .meta{display:flex;flex-direction:column;align-items:flex-end;gap:4px;text-align:right}
+.sec-head .meta b{font-family:var(--display);font-weight:400;font-size:26px}
+.focus{font-size:15px;max-width:70ch;color:var(--muted);padding-top:12px}
+.bar{height:6px;border-radius:999px;background:var(--surface-2);overflow:hidden;width:100%}
+.bar > span{display:block;height:100%;background:var(--fg);border-radius:inherit;transition:width 300ms}
+
+/* Day rows */
+.rows{display:flex;flex-direction:column}
+.row{display:grid;grid-template-columns:64px minmax(0,1fr) auto 28px;align-items:center;gap:16px;padding:14px 4px;border:0;border-bottom:1px solid var(--line);background:transparent;text-align:left;width:100%;transition:background var(--ease)}
+.row:hover{background:var(--surface)}
+.row .d{display:flex;flex-direction:column;line-height:1.1}
+.row .d b{font-family:var(--display);font-weight:400;font-size:24px}
+.row .d span{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.row .w{min-width:0;display:flex;flex-direction:column;gap:2px}
+.row .w b{font-weight:700;font-size:15px}
+.row .w span{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .m{font-family:var(--display);font-size:22px;text-align:right;white-space:nowrap}
+.row .m small{font-family:var(--body);font-size:11px;font-weight:700;color:var(--muted);margin-left:3px}
+.row.is-today{background:var(--surface)}
+.row.is-today .d b{color:var(--fg)}
+.st{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;justify-self:end}
+.st svg{width:14px;height:14px}
+.st.done{background:var(--volt);border-color:var(--volt);color:var(--on-volt)}
+.st.miss{border-color:var(--miss)}
+.st.miss::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--miss)}
+.st.today{border-color:var(--fg);border-width:2px}
+.tag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.1em;padding:2px 6px;border-radius:4px;background:var(--surface-2);color:var(--fg);vertical-align:2px;margin-left:6px}
+
+/* Calendar */
+.timeline{display:flex;flex-direction:column;gap:14px}
+.tl-bars{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:6px;align-items:end;height:170px;position:relative}
+.tl-col{display:flex;flex-direction:column;justify-content:flex-end;height:100%;gap:6px;border:0;background:transparent;padding:0;min-width:0}
+.tl-bar{position:relative;width:100%;border-radius:6px 6px 2px 2px;background:var(--surface-2);overflow:hidden}
+.tl-bar .fill{position:absolute;left:0;right:0;bottom:0;background:var(--fg);transition:height 300ms}
+.tl-bar .ph{position:absolute;left:0;right:0;top:0;height:4px}
+.tl-col .lab{font-size:11px;font-weight:700;color:var(--muted);text-align:center}
+.tl-col.cur .lab{color:var(--fg)}
+.tl-col.cur .tl-bar{outline:2px solid var(--fg);outline-offset:2px}
+.tl-col.race .tl-bar{background:var(--volt)}
+.tl-col .mi{font-size:10px;font-weight:700;text-align:center;color:var(--muted)}
+.tl-phases{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:6px}
+.tl-phases div{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border-top:3px solid;padding-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:12px;font-weight:600;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+
+.cal-head{display:flex;align-items:center;gap:8px}
+.cal-head h3{font-family:var(--display);font-weight:400;font-size:clamp(32px,5vw,48px);text-transform:uppercase;margin-right:auto;line-height:1}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;touch-action:pan-y}
+.cal .dow{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:4px 6px}
+.cell{aspect-ratio:1/1.05;max-width:100%;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:8px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;min-width:0;position:relative;transition:background var(--ease),transform 80ms;overflow:hidden}
+.cell:hover{background:var(--surface)}
+.cell.empty{border-color:transparent;background:transparent;pointer-events:none}
+.cell.off{background:transparent;color:var(--muted);border-style:dashed;pointer-events:none}
+.cell .dn{font-size:12px;font-weight:700}
+.cell .cm{font-family:var(--display);font-size:clamp(16px,2.6vw,28px);line-height:1}
+.cell .ct{font-size:10px;font-weight:800;letter-spacing:.08em;color:var(--muted)}
+.cell .tb{position:absolute;left:0;right:0;bottom:0;height:4px}
+.cell.done{background:var(--volt);border-color:var(--volt);color:var(--on-volt)}
+.cell.done .ct{color:var(--on-volt);opacity:.7}
+.cell.today{border:2px solid var(--fg)}
+.cell.miss .dn::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--miss);margin-left:5px;vertical-align:2px}
+.cell.race{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.cell.race .ct{color:var(--volt)}
+
+/* Plan */
+.roll-wrap{overflow-x:auto;border-top:1px solid var(--fg)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+td.num,th.num{text-align:right;white-space:nowrap}
+.status-pill{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:var(--surface-2);white-space:nowrap}
+.status-pill.complete{background:var(--volt);color:var(--on-volt)}
+.status-pill.progress{background:var(--fg);color:var(--bg)}
+.status-pill.missed{background:transparent;border:1px solid var(--miss);color:var(--miss)}
+details.wk{border-bottom:1px solid var(--line)}
+details.wk > summary{list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto 24px;gap:16px;align-items:center;padding:18px 4px;cursor:pointer}
+details.wk > summary::-webkit-details-marker{display:none}
+details.wk > summary .t{display:flex;flex-direction:column;gap:2px;min-width:0}
+details.wk > summary .t b{font-family:var(--display);font-weight:400;font-size:28px;text-transform:uppercase;line-height:1}
+details.wk > summary .t span{font-size:13px;color:var(--muted)}
+details.wk > summary .r{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+details.wk > summary .r b{font-family:var(--display);font-weight:400;font-size:22px}
+details.wk > summary .chev{transition:transform var(--ease)}
+details[open] > summary .chev{transform:rotate(180deg)}
+details.wk .inner{padding:0 0 18px}
+.phase-dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:0}
+
+/* Me */
+.acc{border-top:1px solid var(--fg)}
+details.box{border-bottom:1px solid var(--line)}
+details.box > summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 4px;cursor:pointer;font-family:var(--display);font-size:28px;text-transform:uppercase;line-height:1}
+details.box > summary::-webkit-details-marker{display:none}
+details.box > summary svg{width:22px;height:22px;flex:none;transition:transform var(--ease)}
+details.box[open] > summary svg{transform:rotate(45deg)}
+details.box .inner{padding:0 4px 26px;display:flex;flex-direction:column;gap:18px}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.kv div{background:var(--bg);padding:14px 16px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.kv div span{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.kv div b{font-size:16px;font-weight:700}
+.kv div p{font-size:13px;color:var(--muted)}
+.quote{font-size:16px;font-weight:500;padding-left:16px;border-left:3px solid var(--volt);max-width:70ch}
+.tbl-wrap{overflow-x:auto}
+.tbl-wrap table{min-width:640px}
+.zone-cell{display:flex;align-items:center;gap:8px;font-weight:700;white-space:nowrap}
+.zone-cell i{width:10px;height:10px;border-radius:50%}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--fg);background:var(--fg);color:var(--bg);font-weight:700;font-size:14px}
+.btn.ghost{background:transparent;color:var(--fg)}
+.btn.danger{background:transparent;color:var(--miss);border-color:var(--miss)}
+#backup-text{width:100%;min-height:120px;border:1px solid var(--line);border-radius:12px;padding:12px;font-family:ui-monospace,Menlo,monospace;font-size:12px;background:var(--bg)}
+.msg{font-size:13px;font-weight:600;min-height:20px}
+
+/* Sheet */
+.scrim{position:fixed;inset:0;background:var(--scrim);z-index:40;opacity:0;transition:opacity var(--ease)}
+.scrim.show{opacity:1}
+.sheet{position:fixed;z-index:41;background:var(--bg);display:flex;flex-direction:column;overflow:hidden;
+  right:0;top:0;bottom:0;width:min(480px,100%);transform:translateX(100%);transition:transform 220ms cubic-bezier(.2,.7,.2,1);
+  padding-top:env(safe-area-inset-top,0px);padding-right:env(safe-area-inset-right,0px)}
+.sheet.show{transform:none}
+.sheet .sh-top{display:flex;align-items:center;gap:8px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.sheet .sh-top .eyebrow{margin-right:auto}
+.sheet .sh-body{overflow-y:auto;padding:22px 18px calc(28px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:20px}
+.sheet h2{font-family:var(--display);font-weight:400;font-size:44px;text-transform:uppercase;line-height:.95}
+.sheet .bigmiles{display:flex;align-items:baseline;gap:8px}
+.sheet .bigmiles .n{font-family:var(--display);font-size:72px;line-height:.85}
+.sheet .bigmiles .u{font-family:var(--display);font-size:24px;text-transform:uppercase}
+.sheet .card{background:var(--surface)}
+
+.race-tl{display:flex;flex-direction:column}
+.race-tl .rt{display:grid;grid-template-columns:86px minmax(0,1fr);gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}
+.race-tl .rt b{font-family:var(--display);font-weight:400;font-size:20px;line-height:1.1}
+.race-tl .rt span{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;display:block}
+.race-tl .rt p{font-size:14px}
+.race-tl .rt .pace{font-size:13px;color:var(--muted);margin-top:2px}
+
+@media (max-width:900px){
+  .today{grid-template-columns:minmax(0,1fr);gap:28px}
+  .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .stat:nth-child(4){padding-left:0;border-left:0}
+  .stat:nth-child(n+4){border-top:1px solid var(--line)}
+}
+@media (max-width:760px){
+  header.top .wrap{height:54px}
+  .brand span{display:none}
+  nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--bg);border-top:1px solid var(--line);
+    padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));justify-content:space-around;gap:0}
+  nav.tabs a{flex-direction:column;gap:3px;padding:6px 4px;font-size:11px;border-radius:12px;flex:1;min-height:52px;justify-content:center}
+  nav.tabs a[aria-current="page"]{background:transparent;color:var(--fg)}
+  nav.tabs a[aria-current="page"] svg{background:var(--volt);color:var(--on-volt);border-radius:999px;box-sizing:content-box;padding:3px 12px}
+  nav.tabs a:not([aria-current="page"]){color:var(--muted)}
+  nav.tabs svg{display:block}
+  main{padding-block:20px calc(110px + env(safe-area-inset-bottom,0px))}
+  section.view{gap:32px}
+  .sheet{top:auto;left:0;width:100%;max-height:92vh;border-radius:22px 22px 0 0;transform:translateY(100%);padding-left:env(safe-area-inset-left,0px)}
+  .row{grid-template-columns:52px minmax(0,1fr) auto 24px;gap:12px}
+  .tl-bars{height:130px;gap:3px}
+  .tl-phases{gap:3px}
+  .tl-col .mi{display:none}
+  .cal{gap:4px}
+  .cell{padding:5px;border-radius:8px}
+  .cell .ct{font-size:8px;letter-spacing:.04em}
+  .cal .dow{padding:2px;font-size:10px;text-align:center}
+  .hide-sm{display:none}
+  .fuel{grid-template-columns:minmax(0,1fr)}
+  .fuel .eyebrow{grid-row:auto}
+}
+@media (max-width:420px){
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stat:nth-child(n){padding-left:0;border-left:0;border-top:1px solid var(--line)}
+  .stat:nth-child(even){padding-left:16px;border-left:1px solid var(--line)}
+  .stat:nth-child(-n+2){border-top:0}
+  .stat:last-child{grid-column:1/-1}
+  .fields{grid-template-columns:1fr}
+  .rpe{grid-template-columns:repeat(5,1fr)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#today"><b>Road to Napa</b><span>Sub-4:00 · Mar 7, 2027</span></a>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#today" data-v="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Today</a>
+      <a href="#week" data-v="week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Week</a>
+      <a href="#calendar" data-v="calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Calendar</a>
+      <a href="#plan" data-v="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Plan</a>
+      <a href="#me" data-v="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Me</a>
+    </nav>
+    <button class="theme-btn" id="theme-btn" type="button" aria-label="Switch light or dark theme">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap" id="main"></main>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="sheet" id="sheet" aria-modal="true" role="dialog" aria-label="Workout detail" hidden>
+  <div class="sh-top">
+    <span class="eyebrow" id="sh-eyebrow"></span>
+    <button class="icon-btn" id="sh-prev" type="button" aria-label="Previous day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="icon-btn" id="sh-next" type="button" aria-label="Next day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button class="icon-btn" id="sh-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="sh-body" id="sh-body"></div>
+</aside>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- Plan data (from the 3 CSVs; dates aligned to weekdays: Week 1 = Mon Nov 30, 2026) ---------- */
+const PHASES = {
+  1:{name:"Base / Aerobic",short:"Base",color:"var(--ph1)"},
+  2:{name:"Strength / Build",short:"Build",color:"var(--ph2)"},
+  3:{name:"Peak Specific",short:"Peak",color:"var(--ph3)"},
+  4:{name:"Taper & Race",short:"Taper",color:"var(--ph4)"}
+};
+const T = {
+  rest:{code:"REST",zones:[]}, tempo:{code:"TEMPO",zones:[4]}, speed:{code:"SPEED",zones:[5]}, easy:{code:"EASY",zones:[2]},
+  mp:{code:"MP",zones:[3]}, strength:{code:"LIFT",zones:[]}, long:{code:"LONG",zones:[2]}, recovery:{code:"REC",zones:[1]},
+  shake:{code:"SHAKE",zones:[1,2]}, race:{code:"RACE",zones:[3]}
+};
+const ZONES = [
+  {n:1,name:"Recovery / Shakeout",pace:"10:15–10:45 /mi",km:"6:22–6:41 /km",pct:"60–70%",hr:"115–130",purpose:"Active recovery, flushes cellular waste, post-long-run Sunday shakeout, promotes capillary growth"},
+  {n:2,name:"Aerobic Base / Long Run",pace:"9:45–10:15 /mi",km:"6:03–6:22 /km",pct:"70–78%",hr:"131–144",purpose:"Fat oxidation, mitochondrial biogenesis, conversational effort, bulk of Saturday long runs"},
+  {n:3,name:"Marathon Goal Pace",pace:"9:05–9:09 /mi",km:"5:39–5:41 /km",pct:"79–85%",hr:"145–157",purpose:"Sub-4:00 race target, carbohydrate economy, Thursday MP runs & Saturday fast finishes"},
+  {n:4,name:"Lactate Threshold / Tempo",pace:"8:20–8:35 /mi",km:"5:11–5:20 /km",pct:"86–91%",hr:"158–168",purpose:"Comfortably hard, raises lactate clearance, Tuesday continuous tempo (20–40 min)"},
+  {n:5,name:"VO2 Max / Intervals",pace:"7:45–8:00 /mi",km:"4:49–4:58 /km",pct:"92–97%",hr:"169–180",purpose:"Maximal aerobic power, running economy, turnover; Tuesday 800/1000/1200m repeats"}
+];
+
+const TS="Speed / Tempo Shoe", DT="Daily Trainer", LR="Long Run Cushioned Shoe", GM="Gym Shoes / Mat", MB="Mat / Barefoot", SS="Race Day Super Shoe";
+// [type, category, miles, description, gear, note]
+const WEEKS = [
+ {ph:1,label:"Base / Aerobic",miles:28,key:"10 mi (Zone 2)",focus:"Base re-entry & cadence focus; start Friday unilateral strength (split squats & RDLs) for quad balance.",days:[
+  ["rest","Rest / Mobility",0,"Full-body mobility, hamstring & hip flexor dynamic stretch, core plank routine.",DT,"Kickoff week! Feeling refreshed."],
+  ["tempo","Threshold Tempo",5,"1 mi warm-up (10:15/mi), 3 mi continuous tempo @ 8:30–8:35/mi (Zone 4), 1 mi cool-down.",TS,"Smooth rhythm, controlled breathing."],
+  ["easy","Aerobic Easy Run",5,"5 mi easy aerobic run @ 9:50–10:15/mi (Zone 2). Keep HR strictly under 140 bpm.",DT,"Conversational effort."],
+  ["mp","Marathon Pace Run",5,"1 mi warm-up, 3 mi @ marathon goal pace 9:09/mi (Zone 3), 1 mi cool-down.",DT,"Lock into 9:09 cadence (178 spm)."],
+  ["strength","Strength Training",0,"40 min · Foundational unilateral base: 3×10 Bulgarian split squats, 3×10 Romanian deadlifts, 3×15 straight & bent-knee calf raises, 3×12 glute bridges, 3×45s side planks.",GM,"Single-leg stability & tendon prep. 25–30g protein within 45 min post-lift."],
+  ["long","Long Run",10,"10 mi base long run @ 9:55–10:15/mi (Zone 2). Practice water intake every 3 miles.",LR,"Steady endurance; hydrate well."],
+  ["recovery","Recovery Shakeout",3,"3 mi recovery shakeout @ 10:20–10:45/mi (Zone 1). Flushes the legs.",DT,"Very light, relaxed effort."]]},
+ {ph:1,label:"Base / Aerobic",miles:31,key:"12 mi (Zone 2)",focus:"Volume build & 20-min tempo touch; Friday posterior chain loading & eccentric calf control.",days:[
+  ["rest","Rest / Mobility",0,"Hip-opening yoga flow, ankle mobility, foam roll quads and calves.",DT,"Full rest day."],
+  ["speed","Speed Intervals",6,"1.5 mi warm-up, 4 × 800m @ 3:55 (7:50/mi, Zone 5) w/ 400m recovery jog, 1 mi cool-down.",TS,"Focus on knee drive & quick turnover."],
+  ["easy","Aerobic Easy Run",5,"5 mi easy aerobic run @ 9:50–10:15/mi (Zone 2). Low aerobic effort.",DT,"Conversational pace."],
+  ["mp","Marathon Pace Run",5,"1 mi warm-up, 3 mi @ marathon goal pace 9:09/mi (Zone 3), 1 mi cool-down.",DT,"Finding the groove at 9:09."],
+  ["strength","Strength Training",0,"40 min · Posterior chain & pelvic stability: 3×10 single-leg RDLs, 3×10 goblet squats, 3×15 eccentric calf drops, 3×12 barbell hip thrusts, 3×10 Pallof presses / side.",GM,"Strengthens braking muscles for Napa's rolling descents. 25–30g protein post-lift."],
+  ["long","Long Run",12,"12 mi long run @ 9:50–10:15/mi (Zone 2). Test 1 energy gel at mile 6.",LR,"Smooth endurance, test gut fueling."],
+  ["recovery","Recovery Shakeout",3,"3 mi recovery shakeout @ 10:20–10:45/mi (Zone 1).",DT,"Gentle shakeout."]]},
+ {ph:1,label:"Base / Aerobic",miles:34,key:"13 mi (Zone 2)",focus:"Peak base volume (13-mi long run); Friday eccentric quad lowering to absorb downhill road shock.",days:[
+  ["rest","Rest / Mobility",0,"Full-body foam rolling, IT band & glute medius activation exercises.",DT,"Recovery day."],
+  ["tempo","Threshold Tempo",6,"1.5 mi warm-up, 3.5 mi continuous tempo @ 8:25–8:35/mi (Zone 4), 1 mi cool-down.",TS,"Comfortably hard cruise."],
+  ["easy","Aerobic Easy Run",6,"6 mi easy aerobic run @ 9:45–10:10/mi (Zone 2).",DT,"Solid aerobic miles."],
+  ["mp","Marathon Pace Run",5,"1 mi warm-up, 3 mi @ marathon goal pace 9:09/mi (Zone 3), 1 mi cool-down.",DT,"Sub-4:00 race rhythm feel."],
+  ["strength","Strength Training",0,"40 min · Eccentric quad & soleus resilience: 3×10 Bulgarian split squats (3s lower), 3×10 RDLs, 3×15 single-leg calf raises, 3×12 hip thrusts, 3×45s Copenhagen planks.",GM,"Eccentric lowering absorbs downhill shock. 25–30g whey post-lift."],
+  ["long","Long Run",13,"13 mi long run: 11 mi @ 9:50–10:15/mi + last 2 mi progressive @ 9:20/mi. Take 2 gels.",LR,"Longest run of Phase 1!"],
+  ["recovery","Recovery Shakeout",4,"4 mi recovery shakeout @ 10:20–10:45/mi (Zone 1).",DT,"Easy flush."]]},
+ {ph:1,label:"Cutback / Recovery",miles:27,key:"10 mi (Cutback)",focus:"Planned cutback week (−20%); Friday strength deload circuit to absorb adaptations & shed fatigue.",days:[
+  ["rest","Rest / Mobility",0,"Deep stretching, sleep & hydration reset.",DT,"Holiday week recovery."],
+  ["tempo","Threshold Touch",5,"1.5 mi warm-up, 2 mi @ threshold 8:30/mi, 4 × 100m strides, 1.5 mi cool-down.",TS,"Crisp turnover, keep volume light."],
+  ["easy","Aerobic Easy Run",5,"5 mi easy aerobic run @ 9:50–10:15/mi (Zone 2).",DT,"Relaxed pre-holiday jog."],
+  ["easy","Aerobic Easy Run",4,"4 mi Christmas Eve aerobic run @ 10:00/mi (Zone 2).",DT,"Festive easy miles."],
+  ["strength","Strength Training",0,"35 min cutback · Deload & mobility circuit: 2×10 bodyweight Bulgarian split squats, 2×10 light RDLs, 2×15 calf raises, 2×12 glute bridges, 2×45s side planks, foam rolling.",GM,"Shed muscular fatigue, reinforce mechanics. 25g protein post-session."],
+  ["long","Long Run",10,"10 mi cutback long run @ 9:55–10:20/mi (Zone 2). Fully conversational.",LR,"Low fatigue, absorbing the first 4 weeks."],
+  ["recovery","Recovery Shakeout",3,"3 mi recovery shakeout @ 10:30–10:45/mi (Zone 1).",DT,"Phase 1 complete!"]]},
+ {ph:2,label:"Strength / Build",miles:36,key:"14 mi (Zone 2)",focus:"Build phase kickoff & 25-min tempo; Friday heavy loading (split squats & hip thrusts) for hill stamina.",days:[
+  ["rest","Rest / Mobility",0,"Posterior chain foam rolling, hip flexor stretches, core routine.",DT,"Ready for the Phase 2 build!"],
+  ["tempo","Threshold Tempo",7,"1.5 mi warm-up, 4 mi continuous tempo @ 8:25/mi (Zone 4), 1.5 mi cool-down.",TS,"Strong tempo effort."],
+  ["easy","Aerobic Easy Run",6,"6 mi easy run @ 9:45–10:10/mi (Zone 2).",DT,"Smooth aerobic miles."],
+  ["mp","Marathon Pace Run",6,"New Year's Eve run: 1 mi warm-up, 4 mi @ marathon goal pace 9:09/mi, 1 mi cool-down.",DT,"Closing 2026 strong, welcoming race year 2027!"],
+  ["strength","Strength Training",0,"45 min · Progressive overload & hip drive: 3×8 heavy Bulgarian split squats, 3×8 Romanian deadlifts, 3×12 weighted calf/soleus raises, 3×10 heavy hip thrusts, 3×12 Pallof presses.",GM,"Heavy hip extension for Silverado Trail rollers. 25–30g protein post-lift."],
+  ["long","Long Run",14,"14 mi long run @ 9:50–10:15/mi (Zone 2). 2 gels at min 40 & 80 (50g carbs/hr).",LR,"Stepping into high-volume endurance."],
+  ["recovery","Recovery Shakeout",3,"3 mi recovery shakeout @ 10:20–10:45/mi (Zone 1).",DT,"Relaxed recovery."]]},
+ {ph:2,label:"Strength / Build",miles:39,key:"16 mi (w/ 2 mi @ MP)",focus:"Threshold extension & 2-mi MP finish; Friday single-leg power & adductor stability on declines.",days:[
+  ["rest","Rest / Mobility",0,"Full foam rolling, lower back & piriformis release.",DT,"Full rest day."],
+  ["speed","Speed Intervals",7,"1.5 mi warm-up, 5 × 1000m @ 4:52 (7:50/mi, Zone 5) w/ 400m jog, 1.5 mi cool-down.",TS,"High aerobic power workout."],
+  ["easy","Aerobic Easy Run",6,"6 mi easy aerobic run @ 9:45–10:10/mi (Zone 2).",DT,"Smooth conversational rhythm."],
+  ["mp","Marathon Pace Run",6,"1 mi warm-up, 4 mi @ marathon goal pace 9:05–9:09/mi (Zone 3), 1 mi cool-down.",DT,"Dialing in race cadence."],
+  ["strength","Strength Training",0,"45 min · Unilateral power & lateral stability: 3×8 step-ups w/ high knee drive, 3×8 single-leg RDLs, 3×12 weighted calf drops, 3×10 banded hip thrusts, 3×45s Copenhagen planks.",GM,"Adductor & glute med strength prevents knee caving and IT band friction on declines."],
+  ["long","Long Run",16,"16 mi progressive long run: 14 mi @ 9:55/mi + 2 mi fast finish @ MP 9:09/mi. Take 3 gels.",LR,"Practicing race pace on tired legs."],
+  ["recovery","Recovery Shakeout",4,"4 mi recovery shakeout @ 10:20–10:45/mi (Zone 1).",DT,"Flushes tired legs."]]},
+ {ph:2,label:"Strength / Build",miles:41,key:"17 mi (w/ 3 mi @ MP)",focus:"Peak build volume (17-mi long run); Friday heavy trap bar / RDL loading for posterior chain durability.",days:[
+  ["rest","Rest / Mobility",0,"Hip mobility, calf stretching, core stability exercises.",DT,"Rest day."],
+  ["tempo","Threshold Tempo",8,"1.5 mi warm-up, 5 mi continuous lactate threshold @ 8:20–8:30/mi (Zone 4), 1.5 mi cool-down.",TS,"Crucial lactate clearance workout."],
+  ["easy","Aerobic Easy Run",6,"6 mi easy aerobic run @ 9:45–10:10/mi (Zone 2).",DT,"Easy aerobic recovery."],
+  ["mp","Marathon Pace Run",6,"1 mi warm-up, 4 mi @ marathon goal pace 9:05/mi (Zone 3), 1 mi cool-down.",DT,"Effortless sub-4:00 rhythm."],
+  ["strength","Strength Training",0,"45 min peak build · High-load posterior chain & eccentric quads: 3×8 heavy DB Bulgarian split squats, 3×8 trap bar/DB deadlifts, 3×15 eccentric calf raises, 3×10 hip thrusts, 3×12 bird-dog rows.",GM,"High motor-unit recruitment; prime with evening carbs for Saturday's 17-miler."],
+  ["long","Long Run",17,"17 mi progressive long run: 14 mi @ 9:50/mi + 3 mi fast finish @ MP 9:09/mi. Take 3 gels.",LR,"Peak long run of Phase 2!"],
+  ["recovery","Recovery Shakeout",4,"4 mi recovery shakeout @ 10:20–10:45/mi (Zone 1).",DT,"Halfway mark of 14 weeks reached!"]]},
+ {ph:2,label:"Cutback / Recovery",miles:32,key:"12 mi (Cutback)",focus:"Mid-cycle cutback week; Friday deload resistance to freshen quads before the peak 3-week block.",days:[
+  ["rest","Rest / Mobility",0,"Full-body foam rolling, lower back & piriformis release.",DT,"Cutback week recovery."],
+  ["tempo","Threshold Touch",6,"1.5 mi warm-up, 3 mi @ threshold 8:25/mi (Zone 4), 4 × 100m strides, 1.5 mi cool-down.",TS,"Smooth threshold turnover."],
+  ["easy","Aerobic Easy Run",5,"5 mi easy aerobic run @ 9:50–10:15/mi (Zone 2).",DT,"Conversational cruising."],
+  ["mp","Marathon Pace Tune-up",5,"1 mi warm-up, 3 mi @ marathon goal pace 9:09/mi (Zone 3), 1 mi cool-down.",DT,"Relaxed 9:09 groove."],
+  ["strength","Strength Training",0,"35 min cutback · Deload resistance & joint flushes: 2×8 moderate goblet squats, 2×8 Romanian deadlifts, 2×12 calf raises, 2×10 hip thrusts, 2×45s side planks, mobility.",GM,"Preserve neural firing while preparing legs for the Phase 3 peak block."],
+  ["long","Long Run",12,"12 mi cutback long run @ 9:55–10:20/mi (Zone 2). Low aerobic fatigue.",LR,"Easy endurance reset."],
+  ["recovery","Recovery Shakeout",4,"4 mi recovery shakeout @ 10:25–10:45/mi (Zone 1).",DT,"Ready for the peak 3-week block!"]]},
+ {ph:3,label:"Peak Specific",miles:43,key:"18 mi (w/ 6 mi @ MP)",focus:"Peak specific phase (18 mi w/ 6 MP); Friday high-load, low-volume strength to preserve tendon stiffness.",days:[
+  ["rest","Rest / Mobility",0,"Posterior chain stretching, IT band roll, mental preparation.",DT,"Peak phase kickoff!"],
+  ["speed","Speed Intervals",8,"1.5 mi warm-up, 5 × 1200m @ 5:50 (7:48/mi, Zone 5) w/ 400m recovery jog, 1.5 mi cool-down.",TS,"High-volume speedwork."],
+  ["easy","Aerobic Easy Run",6,"6 mi easy aerobic run @ 9:45–10:10/mi (Zone 2).",DT,"Flush out track legs."],
+  ["mp","Marathon Pace Run",7,"1 mi warm-up, 5 mi @ marathon goal pace 9:05–9:09/mi (Zone 3), 1 mi cool-down.",DT,"Extended race pace cruise."],
+  ["strength","Strength Training",0,"40 min peak · High-force, low-volume durability: 3×6 heavy Bulgarian split squats, 3×6 Romanian deadlifts, 3×12 weighted calf raises, 3×8 hip thrusts, 3×45s side planks.",GM,"Maintains tendon stiffness without fatigue ahead of the 18-mi simulation."],
+  ["long","Long Run",18,"18 mi specific long run: 12 mi @ 9:50/mi + 6 mi @ marathon pace 9:09/mi. Take 4 gels.",LR,"True marathon simulation test!"],
+  ["recovery","Recovery Shakeout",4,"4 mi recovery shakeout @ 10:25–10:45/mi (Zone 1).",DT,"Active recovery flush."]]},
+ {ph:3,label:"Peak Specific",miles:45,key:"20 mi (Peak Long Run #1)",focus:"Max volume peak (45 mi, 20-mi long run); Friday knee resilience & core stability maintenance.",days:[
+  ["rest","Rest / Mobility",0,"Deep tissue massage / foam rolling, core stability.",DT,"Maximum volume week!"],
+  ["tempo","Threshold Tempo",8,"1.5 mi warm-up, 5 mi continuous tempo @ 8:20/mi (Zone 4), 1.5 mi cool-down.",TS,"Strong sustained tempo effort."],
+  ["easy","Aerobic Easy Run",7,"7 mi easy aerobic run @ 9:45–10:10/mi (Zone 2).",DT,"Mid-week volume builder."],
+  ["mp","Marathon Pace Run",6,"1 mi warm-up, 4 mi @ marathon goal pace 9:05/mi (Zone 3), 1 mi cool-down.",DT,"Confident race pace stride."],
+  ["strength","Strength Training",0,"35 min peak · Maintenance & knee resilience: 3×6 goblet reverse lunges, 3×6 RDLs, 3×12 standing calf raises, 3×8 banded hip thrusts, 3×30s dead-bug holds.",GM,"Sharp muscle tension before tomorrow's 20-mile peak run."],
+  ["long","Long Run",20,"20 mi peak long run #1 @ 9:50–10:15/mi (Zone 2). Full race gear & 5-gel fueling test (60g/hr).",SS,"Peak 20-miler!"],
+  ["recovery","Recovery Shakeout",4,"4 mi recovery shakeout @ 10:25–10:45/mi (Zone 1).",DT,"45-mile peak week achieved!"]]},
+ {ph:3,label:"Peak Specific",miles:44,key:"20 mi (w/ 8 mi @ MP)",focus:"Peak dress rehearsal (20 mi w/ 8 MP); Friday final peak strength to lock in motor-unit firing.",days:[
+  ["rest","Rest / Mobility",0,"Quad & calf foam roll, elevation, hydration.",DT,"Recovery from peak 20."],
+  ["speed","Speed Intervals",7,"1.5 mi warm-up, 6 × 800m @ 3:52 (7:45/mi, Zone 5) w/ 400m jog, 1.5 mi cool-down.",TS,"Sharp turnover, light feet."],
+  ["easy","Aerobic Easy Run",6,"6 mi easy aerobic run @ 9:45–10:10/mi (Zone 2).",DT,"Easy cruising."],
+  ["mp","Marathon Pace Run",7,"1 mi warm-up, 5 mi @ marathon goal pace 9:05/mi (Zone 3), 1 mi cool-down.",DT,"Crisp marathon pace tempo."],
+  ["strength","Strength Training",0,"35 min final peak · Neuromuscular power & glute lock: 2×6 Bulgarian split squats, 2×6 Romanian deadlifts, 2×12 calf raises, 2×8 hip thrusts, 2×45s side planks.",GM,"Final peak strength session. Taper starts next!"],
+  ["long","Long Run",20,"20 mi peak long run #2: 12 mi @ 9:50/mi + 8 mi @ marathon pace 9:05–9:09/mi. Take 5 gels.",SS,"Ultimate sub-4:00 dress rehearsal!"],
+  ["recovery","Recovery Shakeout",4,"4 mi recovery shakeout @ 10:25–10:45/mi (Zone 1).",DT,"Peak volume in the bank. Taper starts tomorrow!"]]},
+ {ph:4,label:"Taper Week 1",miles:34,key:"14 mi (Taper)",focus:"Taper week 1 (−25%); Friday shifts to light bodyweight strength & mobility (zero soreness).",days:[
+  ["rest","Rest / Mobility",0,"Gentle yoga, foam roll, mental celebration of peak training.",DT,"Taper week 1: absorb the work."],
+  ["tempo","Threshold Touch",6,"1.5 mi warm-up, 3 mi @ threshold 8:25/mi (Zone 4), 4 × 100m strides, 1.5 mi cool-down.",TS,"Maintaining neuromuscular sharpness."],
+  ["easy","Aerobic Easy Run",5,"5 mi easy aerobic run @ 9:45–10:10/mi (Zone 2).",DT,"Light, effortless cadence."],
+  ["mp","Marathon Pace Run",6,"1 mi warm-up, 4 mi @ marathon goal pace 9:09/mi (Zone 3), 1 mi cool-down.",DT,"Race pace feels second nature."],
+  ["strength","Strength & Mobility",0,"25 min · Light bodyweight activation: 2×8 bodyweight split squats, 2×10 single-leg glute bridges, 2×15 straight calf raises, 2×30s side planks, foam rolling.",MB,"Activation without micro-damage or soreness. 25g protein post-session."],
+  ["long","Long Run",14,"14 mi taper long run: 11 mi @ 9:50/mi + 3 mi @ marathon pace 9:09/mi. Take 3 gels.",LR,"Controlled endurance, legs feeling snappy."],
+  ["recovery","Recovery Shakeout",3,"3 mi recovery shakeout @ 10:30/mi (Zone 1).",DT,"2 weeks to Napa Valley!"]]},
+ {ph:4,label:"Taper Week 2",miles:24,key:"10 mi (Taper)",focus:"Taper week 2 (−45%); Friday dynamic band activation & hip mobility for fresh, springy legs.",days:[
+  ["rest","Rest / Mobility",0,"Full-body gentle mobility, hydrate with electrolytes.",DT,"Taper week 2: spring in your step."],
+  ["tempo","Threshold Touch",5,"1.5 mi warm-up, 2 mi @ threshold 8:25/mi, 4 × 100m strides, 1.5 mi cool-down.",TS,"Fast and light."],
+  ["easy","Aerobic Easy Run",4,"4 mi easy aerobic run @ 9:50–10:15/mi (Zone 2).",DT,"Pure recovery cruise."],
+  ["mp","Marathon Pace Tune-up",4,"1 mi warm-up, 2 mi @ marathon goal pace 9:09/mi, 1 mi cool-down.",DT,"Effortless 9:09/mi."],
+  ["strength","Strength & Mobility",0,"20 min · Dynamic resistance bands: 2×8 band monster walks, 2×10 bodyweight calf raises, 2×8 bird-dogs, 2×30s plank holds, deep hip flexor mobility.",MB,"Prime glute stabilizers while keeping legs fresh. 25g protein."],
+  ["long","Long Run",10,"10 mi final taper long run @ 9:50–10:15/mi (Zone 2). Fully conversational.",DT,"Feeling fresh and springy."],
+  ["recovery","Recovery Shakeout",1,"1 mi very gentle recovery jog + stretches (Zone 1).",DT,"Race week is officially here!"]]},
+ {ph:4,label:"Race Week",miles:40.2,key:"26.2 mi (Napa Valley Marathon)",focus:"Race week: 3-day carb-load (550g), Friday light activation & travel, then sub-4:00 on Sunday.",days:[
+  ["rest","Rest / Mobility",0,"Leg elevation, mental visualization, pack and check gear.",DT,"Rest and hydration."],
+  ["shake","Easy Shakeout",4,"4 mi easy shakeout w/ 4 × 100m relaxed strides @ 10:00/mi (Zone 1/2).",DT,"Light stride, staying loose."],
+  ["easy","Aerobic Easy Run",4,"4 mi easy aerobic run @ 9:50–10:15/mi (Zone 2).",DT,"Gliding effortlessly."],
+  ["mp","Marathon Pace Tune-up",3,"3 mi easy jog w/ 2 × 200m @ MP 9:09/mi. Carb-load day 1 begins (550g carbs).",SS,"Locking into race shoes & pacing."],
+  ["strength","Pre-Race Activation / Expo",0,"15 min light neuromuscular activation: hip circles, leg swings, glute bridges, calf stretches, ankle mobility. Then stay off your feet for Napa travel & expo pickup.",MB,"Loosen travel stiffness, hydrate, carb-load day 2 (550g carbs)."],
+  ["shake","Pre-Race Shakeout",3,"3 mi gentle morning shakeout + 4 dynamic strides (Zone 1: 10:15/mi). Carb-load day 3.",SS,"Final check! Lay out gear & bib pins."],
+  ["race","Napa Valley Marathon",26.2,"Calistoga to Napa, 26.2 miles. Goal: sub-4:00:00 at 9:09/mi. Miles 1–6 at 9:15–9:20, lock 9:05–9:09 on the Silverado Trail, kick from mile 24.",SS,"Race day. Nothing new. Trust the 14 weeks."]]}
+];
+
+const START = new Date(2026,10,30); // Mon Nov 30, 2026
+const DOW = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+const DOW_LONG = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const MON_LONG = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+function addDays(d,n){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);return x}
+function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function strip(d){return new Date(d.getFullYear(),d.getMonth(),d.getDate())}
+function diffDays(a,b){return Math.round((strip(a)-strip(b))/864e5)}
+
+const DAYS = [];
+WEEKS.forEach((w,wi)=>{w.n=wi+1;w.days.forEach((t,di)=>{
+  const date=addDays(START,wi*7+di);
+  DAYS.push({i:wi*7+di,week:wi+1,dow:di,date,key:iso(date),ph:w.ph,type:t[0],cat:t[1],miles:t[2],desc:t[3],gear:t[4],note:t[5]});
+});});
+const TOTAL_PLANNED = DAYS.reduce((s,d)=>s+d.miles,0);
+const RACE = DAYS[DAYS.length-1];
+
+/* ---------- Storage ---------- */
+const KEY="napa27.log.v1";
+let LOG={};
+try{LOG=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){LOG={}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(LOG));return true}catch(e){return false}}
+function entry(d){return LOG[d.key]||{}}
+function setEntry(d,patch){const e=Object.assign({},LOG[d.key]||{},patch,{updatedAt:new Date().toISOString()});LOG[d.key]=e;return persist()}
+function actual(d){const e=entry(d);if(typeof e.miles==="number"&&!isNaN(e.miles))return e.miles;return e.done?d.miles:0}
+function isDone(d){return !!entry(d).done}
+
+/* ---------- Derived ---------- */
+function todayDate(){return strip(new Date())}
+function todayIdx(){return diffDays(todayDate(),START)}
+function clampIdx(i){return Math.max(0,Math.min(DAYS.length-1,i))}
+function status(d){const t=todayIdx();if(isDone(d))return"done";if(d.i===t)return"today";if(d.i<t)return"miss";return"up"}
+function weekStats(n){const ds=DAYS.filter(d=>d.week===n);const t=todayIdx();
+  const logged=ds.reduce((s,d)=>s+actual(d),0),done=ds.filter(isDone).length;
+  let st="Upcoming",cls="";
+  if(done===7){st="Complete";cls="complete"}
+  else if(ds[6].i<t){st=(7-done)+" missed";cls="missed"}
+  else if(ds[0].i<=t){st="In progress";cls="progress"}
+  return{ds,logged,done,st,cls}}
+function totals(){const t=todayIdx();let miles=0,days=0,planTo=0,long=0;
+  DAYS.forEach(d=>{miles+=actual(d);if(isDone(d)){days++;if(d.type==="long"||d.type==="race")long++}if(d.i<=t)planTo+=d.miles});
+  // streak: consecutive done days ending today (or yesterday if today not yet logged)
+  let s=0,i=clampIdx(t);if(t>=0&&t<DAYS.length&&!isDone(DAYS[i]))i--;
+  if(t>=DAYS.length)i=DAYS.length-1;
+  while(i>=0&&isDone(DAYS[i])){s++;i--}
+  return{miles,days,planTo,long,streak:s,adh:planTo>0?miles/planTo:0}}
+
+/* ---------- Fuel guidance (nutrition CSV) ---------- */
+function fuel(d){
+  const w=d.week,carbLoad=w===14&&d.dow>=3&&d.dow<=5;
+  if(d.type==="race")return{t:"Race day fueling",l:["4:15 AM: oatmeal w/ banana, maple syrup, white toast & jam (~110g carbs), 16 oz water + electrolyte, black coffee.","Gel 10 min before the start, then a gel at miles 3.5, 7, 10.5, 14, 17.5 (caffeine) and 21.","4 oz water at each aid station; SaltStick chew with gels #2 and #4.","Nothing new on race day."]};
+  if(carbLoad)return{t:"Carb-load day "+(d.dow-2)+" of 3",l:["2,700–3,000 kcal · 520–600g carbs (70–75%) · 85–100g protein · 40–50g fat.","Low fiber, low fat to avoid GI fullness on race morning.","3.0–3.5 L fluids + 1,500 mg sodium."]};
+  if(d.type==="strength"||d.type==="rest"){const l=["2,300–2,500 kcal · 270–310g carbs · 145–160g protein · 55–65g fat.","2.8–3.2 L water + 1,200 mg sodium."];
+    if(d.type==="strength"){l.unshift("25–30g protein within 45 min post-lift (e.g. whey isolate + banana, or Greek yogurt w/ honey & berries).");l.push("Friday night: white rice or pasta, chicken, sweet potato. Moderate fiber and fat ahead of Saturday's long run.")}
+    else l.push("Pre-bed: Greek yogurt or cottage cheese + tart cherry juice for overnight recovery.");
+    return{t:d.type==="strength"?"Strength day fuel":"Rest day fuel",l}}
+  let base;
+  if(w<=8)base="2,400–2,700 kcal · 330–370g carbs · 120–135g protein · 3.0–3.5 L water + 1,500 mg sodium.";
+  else if(w<=11)base="2,800–3,200 kcal · 420–500g carbs · 125–140g protein · 3.5–4.0 L fluids + 2,000 mg sodium.";
+  else base="2,200–2,500 kcal · 300–350g carbs · 115–125g protein · 2.5–3.0 L fluids + 1,200 mg sodium.";
+  if(d.type==="long"){const g=(d.desc.match(/(\d)[ -]gel/)||d.desc.match(/Take (\d) gels?/)||[])[1];
+    return{t:"Long run fueling",l:[base,"30–60 min before: white toast w/ honey or a ripe banana (30–50g carbs).",(g?g+" gels planned. ":"")+"50–60g carbs/hr: one gel every 30–35 min from minute 30, washed down with water.","500–700 mg sodium/hr and 16–24 oz fluid/hr.","Within 30–45 min after: 3:1 carb-to-protein (shake w/ banana & oats, or chocolate milk)."]}}
+  return{t:"Run day fuel",l:[base,"30–60 min before: white toast w/ honey or a ripe banana, no fiber or dairy.","Within 30–45 min after: 3:1 carb-to-protein recovery."]};
+}
+
+/* ---------- Helpers ---------- */
+const $=s=>document.querySelector(s);
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function fmtMi(n){return (Math.round(n*10)/10).toFixed(n%1?1:0)}
+function fmtDate(d,long){return (long?DOW_LONG:DOW)[(d.getDay()+6)%7]+" · "+MON[d.getMonth()]+" "+d.getDate()}
+function zoneChips(d){let z=T[d.type].zones.slice();if(d.type==="long"&&/MP|marathon pace/i.test(d.desc))z.push(3);
+  return z.map(n=>{const Z=ZONES[n-1];return '<span class="chip"><i style="background:var(--z'+n+')"></i>Zone '+n+' · '+Z.hr+' bpm</span>'}).join("")}
+const IC={check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  prev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 5l-7 7 7 7"/></svg>',
+  next:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 5l7 7-7 7"/></svg>',
+  chev:'<svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>'};
+function stDot(d){const s=status(d);return '<span class="st '+s+'" aria-label="'+({done:"Done",miss:"Missed",today:"Today",up:"Upcoming"})[s]+'">'+(s==="done"?IC.check:"")+'</span>'}
+function dayRow(d){const t=todayIdx();
+  return '<button type="button" class="row'+(d.i===t?" is-today":"")+'" data-day="'+d.i+'">'+
+   '<span class="d"><span>'+DOW[d.dow]+'</span><b>'+MON[d.date.getMonth()]+' '+d.date.getDate()+'</b></span>'+
+   '<span class="w"><b>'+esc(d.cat)+(d.i===t?'<span class="tag">TODAY</span>':"")+'</b><span>'+esc(d.desc)+'</span></span>'+
+   '<span class="m">'+(d.miles?fmtMi(isDone(d)?actual(d):d.miles)+'<small>MI</small>':'<small>—</small>')+'</span>'+stDot(d)+'</button>'}
+
+/* ---------- Log form ---------- */
+function logForm(p,d){const e=entry(d),run=d.miles>0;
+  let rpe="";for(let i=1;i<=10;i++)rpe+='<button type="button" data-rpe="'+i+'" aria-pressed="'+(e.rpe===i)+'">'+i+'</button>';
+  return '<div class="card" data-log="'+d.i+'">'+
+   '<h2>Log it</h2>'+
+   '<button type="button" class="done-btn" id="'+p+'-done" aria-pressed="'+!!e.done+'">'+(e.done?IC.check+"Completed":"Mark complete")+'</button>'+
+   '<div class="fields">'+
+    (run?'<div class="field"><label for="'+p+'-miles">Actual miles</label><input id="'+p+'-miles" type="number" inputmode="decimal" step="0.1" min="0" placeholder="'+fmtMi(d.miles)+'" value="'+(typeof e.miles==="number"?e.miles:"")+'"></div>'+
+     '<div class="field"><label for="'+p+'-hr">Avg HR (bpm)</label><input id="'+p+'-hr" type="number" inputmode="numeric" min="40" max="220" placeholder="—" value="'+(e.hr||"")+'"></div>':"")+
+    '<div class="field full"><span class="lbl">Effort (RPE 1–10)</span><div class="rpe" id="'+p+'-rpe">'+rpe+'</div></div>'+
+    '<div class="field full"><label for="'+p+'-shoe">Shoe / gear</label><input id="'+p+'-shoe" type="text" placeholder="'+esc(d.gear)+'" value="'+esc(e.shoe||"")+'"></div>'+
+    '<div class="field full"><label for="'+p+'-notes">Notes & reflections</label><textarea id="'+p+'-notes" placeholder="How did it feel? Splits, fueling, soreness…">'+esc(e.notes||"")+'</textarea></div>'+
+   '</div><div class="saved" id="'+p+'-saved" aria-live="polite">'+(e.updatedAt?"Saved "+new Date(e.updatedAt).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"Saves automatically on this device")+'</div></div>'}
+function bindLog(p,d,onChange){
+  const saved=$("#"+p+"-saved");
+  function ok(r){saved.textContent=r?"Saved":"Couldn't save. Browser storage is blocked, so this entry lasts until you close the page."}
+  $("#"+p+"-done").addEventListener("click",ev=>{const now=!isDone(d);const r=setEntry(d,{done:now});const b=ev.currentTarget;
+    b.setAttribute("aria-pressed",now);b.innerHTML=now?IC.check+"Completed":"Mark complete";ok(r);onChange&&onChange()});
+  const mi=$("#"+p+"-miles");if(mi)mi.addEventListener("change",()=>{const v=parseFloat(mi.value);ok(setEntry(d,{miles:isNaN(v)?undefined:Math.max(0,v)}));onChange&&onChange()});
+  const hr=$("#"+p+"-hr");if(hr)hr.addEventListener("change",()=>{const v=parseInt(hr.value,10);ok(setEntry(d,{hr:isNaN(v)?undefined:v}))});
+  $("#"+p+"-rpe").addEventListener("click",ev=>{const b=ev.target.closest("[data-rpe]");if(!b)return;const v=+b.dataset.rpe;const cur=entry(d).rpe;const nv=cur===v?undefined:v;
+    ok(setEntry(d,{rpe:nv}));$("#"+p+"-rpe").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",+x.dataset.rpe===nv))});
+  const sh=$("#"+p+"-shoe");sh.addEventListener("change",()=>ok(setEntry(d,{shoe:sh.value.trim()||undefined})));
+  const nt=$("#"+p+"-notes");let tm;nt.addEventListener("input",()=>{clearTimeout(tm);tm=setTimeout(()=>ok(setEntry(d,{notes:nt.value})),400)});
+}
+
+/* ---------- Views ---------- */
+let viewIdx=null; // day shown on Today view
+let calMonth=null; // {y,m}
+
+function renderToday(){
+  const t=todayIdx();if(viewIdx===null)viewIdx=clampIdx(t);
+  const d=DAYS[viewIdx],w=WEEKS[d.week-1],tt=totals(),race=d.type==="race",e=entry(d);
+  const toRace=diffDays(RACE.date,todayDate());
+  let banner="";
+  if(t<0)banner='<div class="banner"><b>Training starts in '+(-t)+' day'+(-t===1?"":"s")+'.</b> Here is your first workout.</div>';
+  else if(t>=DAYS.length)banner='<div class="banner"><b>The block is done.</b> '+tt.days+' of 98 days logged and '+fmtMi(tt.miles)+' miles run.</div>';
+  const isT=d.i===t;
+  const f=fuel(d);
+  const html=
+  '<section class="view">'+banner+
+  '<div class="today">'+
+   '<div class="hero'+(e.done?" done":"")+(race?" race-hero":"")+'">'+
+    '<div class="daynav"><span class="eyebrow">'+(isT?"Today · ":"")+fmtDate(d.date,true)+' · Week '+d.week+' of 14</span>'+
+     (!isT&&t>=0&&t<DAYS.length?'<button type="button" class="pill-btn" id="go-today">Today</button>':"")+
+     '<button type="button" class="icon-btn" id="d-prev" aria-label="Previous day"'+(d.i===0?" disabled":"")+'>'+IC.prev+'</button>'+
+     '<button type="button" class="icon-btn" id="d-next" aria-label="Next day"'+(d.i===DAYS.length-1?" disabled":"")+'>'+IC.next+'</button></div>'+
+    '<h1 class="disp">'+esc(d.cat)+'</h1>'+
+    (d.miles?'<div class="bigmiles"><span class="n">'+fmtMi(d.miles)+'</span><span class="u">miles</span></div>':"")+
+    '<div class="chips">'+zoneChips(d)+'<span class="chip">'+esc(d.gear)+'</span><span class="chip"><i style="background:'+PHASES[d.ph].color+'"></i>'+esc(w.label)+'</span></div>'+
+    '<p class="desc">'+esc(d.desc)+'</p>'+
+    '<div class="note"><span class="eyebrow">Coach</span><span>'+esc(d.note)+'</span></div>'+
+    '<div class="fuel"><span class="eyebrow">Fuel</span><h3>'+esc(f.t)+'</h3><ul>'+f.l.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></div>'+
+   '</div>'+
+   logForm("t",d)+
+  '</div>'+
+  '<div class="stats">'+
+   '<div class="stat"><span class="v">'+(toRace>0?toRace:0)+'<small>days</small></span><span class="k">To race day</span></div>'+
+   '<div class="stat"><span class="v">'+Math.max(1,Math.min(14,Math.floor(Math.max(t,0)/7)+1))+'<small>/ 14</small></span><span class="k">Week</span></div>'+
+   '<div class="stat"><span class="v">'+fmtMi(tt.miles)+'<small>/ '+fmtMi(TOTAL_PLANNED)+'</small></span><span class="k">Miles run</span></div>'+
+   '<div class="stat"><span class="v">'+Math.round(tt.adh*100)+'<small>%</small></span><span class="k">Of plan to date</span></div>'+
+   '<div class="stat"><span class="v">'+tt.streak+'<small>day'+(tt.streak===1?"":"s")+'</small></span><span class="k">Streak</span></div>'+
+  '</div>'+
+  '</section>';
+  $("#main").innerHTML=html;
+  bindLog("t",d,()=>{const h=$(".hero");h&&h.classList.toggle("done",isDone(d));refreshStats()});
+  $("#d-prev").onclick=()=>{viewIdx=clampIdx(viewIdx-1);renderToday()};
+  $("#d-next").onclick=()=>{viewIdx=clampIdx(viewIdx+1);renderToday()};
+  const gt=$("#go-today");if(gt)gt.onclick=()=>{viewIdx=clampIdx(t);renderToday()};
+}
+function refreshStats(){ if(route()!=="today")return; const tt=totals(); const vs=document.querySelectorAll(".stat .v");
+  if(vs.length<5)return; vs[2].innerHTML=fmtMi(tt.miles)+'<small>/ '+fmtMi(TOTAL_PLANNED)+'</small>';
+  vs[3].innerHTML=Math.round(tt.adh*100)+'<small>%</small>'; vs[4].innerHTML=tt.streak+'<small>day'+(tt.streak===1?"":"s")+'</small>'}
+
+function weekBlock(n,label){const w=WEEKS[n-1],s=weekStats(n),pct=Math.min(100,s.logged/w.miles*100);
+  return '<div>'+
+   '<div class="sec-head"><div><span class="eyebrow">'+label+' · Week '+n+' · '+fmtShortRange(s.ds)+'</span><h2>'+esc(w.label)+'</h2></div>'+
+   '<div class="meta"><b>'+fmtMi(s.logged)+' / '+fmtMi(w.miles)+' mi</b><span class="status-pill '+s.cls+'">'+s.st+'</span></div></div>'+
+   '<div class="bar" style="margin-top:12px"><span style="width:'+pct+'%"></span></div>'+
+   '<p class="focus">'+esc(w.focus)+' Key long run: <b style="color:var(--fg)">'+esc(w.key)+'</b>.</p>'+
+   '<div class="rows" style="margin-top:8px">'+s.ds.map(dayRow).join("")+'</div></div>'}
+function fmtShortRange(ds){const a=ds[0].date,b=ds[ds.length-1].date;return MON[a.getMonth()]+" "+a.getDate()+" – "+(a.getMonth()!==b.getMonth()?MON[b.getMonth()]+" ":"")+b.getDate()}
+function renderWeek(){const t=todayIdx();const cur=Math.max(1,Math.min(14,Math.floor(Math.max(t,0)/7)+1));
+  let h='<section class="view">'+weekBlock(cur,t<0?"First week":"This week");
+  if(cur<14)h+=weekBlock(cur+1,"Next week");
+  h+='</section>';$("#main").innerHTML=h;bindRows()}
+
+function renderCalendar(){const t=todayIdx();
+  if(!calMonth){const d=DAYS[clampIdx(t)].date;calMonth={y:d.getFullYear(),m:d.getMonth()}}
+  // timeline
+  let bars="",phs="";
+  WEEKS.forEach(w=>{const s=weekStats(w.n),cur=t>=s.ds[0].i&&t<=s.ds[6].i;
+    const hp=w.miles/45*100,fp=Math.min(100,s.logged/w.miles*100);
+    bars+='<button type="button" class="tl-col'+(cur?" cur":"")+(w.n===14?" race":"")+'" data-week="'+w.n+'" aria-label="Week '+w.n+': '+w.miles+' miles planned, '+fmtMi(s.logged)+' logged">'+
+      '<span class="mi">'+fmtMi(w.miles)+'</span><span class="tl-bar" style="height:'+hp+'%"><span class="ph" style="background:'+PHASES[w.ph].color+'"></span><span class="fill" style="height:'+fp+'%"></span></span><span class="lab">'+w.n+'</span></button>'});
+  [[1,4],[2,4],[3,3],[4,3]].forEach(([p,span])=>{phs+='<div style="grid-column:span '+span+';border-color:'+PHASES[p].color+'">'+PHASES[p].short+'</div>'});
+  // month grid
+  const y=calMonth.y,m=calMonth.m,first=new Date(y,m,1),lead=(first.getDay()+6)%7,len=new Date(y,m+1,0).getDate();
+  let cells=DOW.map(x=>'<div class="dow">'+x.slice(0,1)+'<span class="hide-sm">'+x.slice(1)+'</span></div>').join("");
+  for(let i=0;i<lead;i++)cells+='<div class="cell empty"></div>';
+  for(let dn=1;dn<=len;dn++){const dt=new Date(y,m,dn),i=diffDays(dt,START);
+    if(i<0||i>=DAYS.length){cells+='<div class="cell off"><span class="dn">'+dn+'</span></div>';continue}
+    const d=DAYS[i],s=status(d);const zc=T[d.type].zones[0];
+    cells+='<button type="button" class="cell '+(d.type==="race"&&s!=="done"?"race ":"")+(s==="done"?"done ":"")+(s==="miss"?"miss ":"")+(i===t?"today":"")+'" data-day="'+i+'" aria-label="'+fmtDate(d.date,true)+': '+esc(d.cat)+(d.miles?", "+d.miles+" miles":"")+'">'+
+      '<span class="dn">'+dn+'</span><span class="cm">'+(d.miles?fmtMi(d.miles):"")+'</span><span class="ct">'+T[d.type].code+'</span>'+
+      (s!=="done"&&d.type!=="race"?'<span class="tb" style="background:'+(zc?"var(--z"+zc+")":"var(--line)")+'"></span>':"")+'</button>'}
+  const minM=10,maxM=2; const atMin=y===2026&&m===minM, atMax=y===2027&&m===maxM;
+  const h='<section class="view">'+
+   '<div class="timeline"><div class="sec-head"><div><span class="eyebrow">14-week timeline · '+fmtMi(TOTAL_PLANNED)+' planned miles</span><h2>The Block</h2></div>'+
+   '<div class="legend"><span><i style="background:var(--surface-2)"></i>Planned</span><span><i style="background:var(--fg)"></i>Logged</span></div></div>'+
+   '<div class="tl-bars">'+bars+'</div><div class="tl-phases">'+phs+'</div></div>'+
+   '<div class="timeline"><div class="cal-head"><h3>'+MON_LONG[m]+' '+y+'</h3>'+
+   '<button type="button" class="icon-btn" id="c-prev" aria-label="Previous month"'+(atMin?" disabled":"")+'>'+IC.prev+'</button>'+
+   '<button type="button" class="icon-btn" id="c-next" aria-label="Next month"'+(atMax?" disabled":"")+'>'+IC.next+'</button></div>'+
+   '<div class="cal" id="cal">'+cells+'</div>'+
+   '<div class="legend"><span><i style="background:var(--volt)"></i>Done</span><span><i style="background:var(--z1)"></i>Recovery</span><span><i style="background:var(--z2)"></i>Easy / Long</span><span><i style="background:var(--z3)"></i>Marathon pace</span><span><i style="background:var(--z4)"></i>Tempo</span><span><i style="background:var(--z5)"></i>Speed</span><span><i style="background:var(--line)"></i>Rest / Strength</span></div></div>'+
+   '</section>';
+  $("#main").innerHTML=h;
+  const step=k=>{let mm=calMonth.m+k,yy=calMonth.y;if(mm<0){mm=11;yy--}if(mm>11){mm=0;yy++}
+    if((yy===2026&&mm<minM)||(yy===2027&&mm>maxM)||yy<2026||yy>2027)return;calMonth={y:yy,m:mm};renderCalendar()};
+  $("#c-prev").onclick=()=>step(-1);$("#c-next").onclick=()=>step(1);
+  const cal=$("#cal");let sx=null;
+  cal.addEventListener("touchstart",e=>{sx=e.touches[0].clientX},{passive:true});
+  cal.addEventListener("touchend",e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>60)step(dx<0?1:-1);sx=null});
+  document.querySelectorAll(".tl-col").forEach(b=>b.onclick=()=>{const d=DAYS[(+b.dataset.week-1)*7];calMonth={y:d.date.getFullYear(),m:d.date.getMonth()};renderCalendar();openSheet(d.i)});
+  bindRows();
+}
+
+function renderPlan(){const t=todayIdx(),tt=totals();
+  let rows="";WEEKS.forEach(w=>{const s=weekStats(w.n);rows+='<tr><td><b>Wk '+w.n+'</b></td><td><span class="phase-dot" style="background:'+PHASES[w.ph].color+'"></span>'+esc(w.label)+'</td><td style="white-space:nowrap">'+fmtShortRange(s.ds)+'</td><td class="num">'+fmtMi(w.miles)+'</td><td class="num">'+fmtMi(s.logged)+'</td><td class="num">'+Math.round(s.logged/w.miles*100)+'%</td><td>'+esc(w.key)+'</td><td class="num">'+s.done+' / 7</td><td><span class="status-pill '+s.cls+'">'+s.st+'</span></td></tr>'});
+  rows+='<tr><td colspan="3"><b>Total</b></td><td class="num"><b>'+fmtMi(TOTAL_PLANNED)+'</b></td><td class="num"><b>'+fmtMi(tt.miles)+'</b></td><td class="num"><b>'+Math.round(tt.miles/TOTAL_PLANNED*100)+'%</b></td><td>'+tt.long+' / 14 long runs</td><td class="num"><b>'+tt.days+' / 98</b></td><td></td></tr>';
+  let wks="";WEEKS.forEach(w=>{const s=weekStats(w.n),cur=t>=s.ds[0].i&&t<=s.ds[6].i;
+    wks+='<details class="wk"'+(cur||(t<0&&w.n===1)?" open":"")+'><summary><span class="t"><b>Week '+w.n+(cur?'<span class="tag">NOW</span>':"")+'</b><span><span class="phase-dot" style="background:'+PHASES[w.ph].color+'"></span>'+esc(w.label)+' · '+fmtShortRange(s.ds)+'</span></span>'+
+    '<span class="r"><b>'+fmtMi(s.logged)+' / '+fmtMi(w.miles)+' mi</b><span class="status-pill '+s.cls+'">'+s.st+'</span></span>'+IC.chev+'</summary>'+
+    '<div class="inner"><p class="focus" style="padding:0 4px 8px">'+esc(w.focus)+'</p><div class="rows">'+s.ds.map(dayRow).join("")+'</div></div></details>'});
+  $("#main").innerHTML='<section class="view">'+
+   '<div><div class="sec-head"><div><span class="eyebrow">Nov 30, 2026 – Mar 7, 2027</span><h2>Weekly rollup</h2></div><div class="meta"><b>'+fmtMi(tt.miles)+' / '+fmtMi(TOTAL_PLANNED)+' mi</b><span class="muted" style="font-size:13px">'+tt.days+' of 98 days logged</span></div></div>'+
+   '<div class="roll-wrap" style="border-top:0"><table style="min-width:820px"><thead><tr><th>Week</th><th>Phase</th><th>Dates</th><th class="num">Planned</th><th class="num">Actual</th><th class="num">Adherence</th><th>Key long run</th><th class="num">Days</th><th>Status</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>'+
+   '<div><div class="sec-head"><div><span class="eyebrow">Every day, every workout</span><h2>Day by day</h2></div></div>'+wks+'</div>'+
+   '</section>';
+  bindRows();
+}
+
+const STRENGTH=[
+ ["Bulgarian split squat","Quads, glute med, hip stabilizers","3×10 / leg, bodyweight to light DBs","3×8 / leg, moderate DBs","3×6 / leg, heavy, controlled","2×8 / leg, bodyweight","Eccentric quad strength for the Calistoga descents (miles 1–6)."],
+ ["Romanian deadlift / single-leg RDL","Hamstrings, glutes, posterior chain","3×10 moderate","3×8 progressive overload","3×6 heavy","2×8 light / band","Stabilizes the pelvis, prevents late hamstring cramping."],
+ ["Calf / soleus raises","Gastrocnemius, soleus, Achilles","3×15 straight & bent-knee","3×12–15 weighted + eccentric drop","3×10–12 weighted heel drops","2×12 slow eccentric","Tendon stiffness and elastic return; guards against cramping."],
+ ["Hip thrust / glute bridge","Glute max, pelvic stabilizers","3×12 barbell or DB","3×10 heavy + 2s hold","3×8 max recruitment","2×10 banded","Powerful hip extension; prevents stride collapse after mile 20."],
+ ["Pallof press & bird-dog","Transverse abs, obliques, spinal stabilizers","3×12 / side","3×10 / side + overhead","3×8 / side isometric","2×10 / side light","Keeps the torso upright against fatigue and Silverado headwind."],
+ ["Side & Copenhagen planks","Glute med, adductors, QL","3×45s / side","3×45s Copenhagen","3×30–45s high intensity","2×30s / side","Stops lateral hip drop; protects IT band and knees."]];
+const RACEDAY=[
+ ["4:15 AM","T − 2:45","Oatmeal w/ banana, 2 tbsp maple syrup, white toast & jam (~110g carbs). 16 oz water + electrolyte tab, black coffee.","Calm, visualize"],
+ ["5:30 AM","T − 1:30","Small banana or graham cracker (15–20g). Sip 8–12 oz electrolyte drink. Shuttle to Calistoga.","Stay warm in layers"],
+ ["6:30 AM","T − 0:30","3–4 Clif Bloks or half a gel (12–15g), 4–6 oz water, last porta-potty stop. Calistoga, 370 ft.","~42°F, keep warm"],
+ ["6:50 AM","T − 0:10","1 Maurten Gel 100 (25g) + 3–4 oz water.","Relaxed in the corral"],
+ ["7:00 AM","Mile 0","Start. Let the surge pass. Protect the quads on the first descent.","9:15–9:20 /mi"],
+ ["7:32 AM","Mile 3.5","Gel #1 + 4 oz water.","9:10–9:15 /mi"],
+ ["8:04 AM","Mile 7","Gel #2 + SaltStick chew, water + electrolyte. Vineyard rollers begin, cadence 178.","9:05–9:09 /mi"],
+ ["8:36 AM","Mile 10.5","Gel #3, 4 oz water.","9:05–9:09 /mi"],
+ ["8:59 AM","Half","Halfway split 1:59:00. Resist the urge to surge.","On track"],
+ ["9:10 AM","Mile 14","Gel #4 + SaltStick chew, water. Run tall on the rollers.","9:05–9:09 /mi"],
+ ["9:42 AM","Mile 17.5","Gel #5: Maurten CAF 100 (100mg caffeine).","9:05–9:09 /mi"],
+ ["10:14 AM","Mile 21","Gel #6 + sports drink. The wall zone: your glycogen is intact.","Hold firm"],
+ ["10:42 AM","Mile 24","1 chew (10g), 3 oz water. Napa city limits, 2.2 to go.","8:55–9:05 kick"],
+ ["10:59 AM","Mile 26.2","Finish at Napa High track, ~3:58:30. Recovery shake (25g whey + 50g carbs) within 30 min.","Sub-4:00"]];
+
+function renderMe(){
+  const box=(id,title,inner,open)=>'<details class="box" id="'+id+'"'+(open?" open":"")+'><summary>'+title+IC.plus+'</summary><div class="inner">'+inner+'</div></details>';
+  const kv=a=>'<div class="kv">'+a.map(([k,v,p])=>'<div><span>'+k+'</span><b>'+v+'</b>'+(p?'<p>'+p+'</p>':"")+'</div>').join("")+'</div>';
+  const profile=kv([["Goal","3:59:59","9:09 /mi · 5:41 /km"],["Race","Napa Valley Marathon","Sun, March 7, 2027 · 7:00 AM"],["Athlete","Male · 5'6\" (168 cm)","~142–146 lb (65 kg) race weight"],["Experience","Honolulu Marathon","Finished December 2025"],["Half marathon","1:48–1:52","~8:15–8:33 /mi, Bay Area halves"],["Heart rate","Resting 52 · Max 185","HRR 133 bpm. Keep Zone 2 under 140."],["Cadence","175–182 spm","178 spm at goal pace"],["Weekly rhythm","5 run · 1 strength · 1 rest","Peak 45 mi in Week 10"]])+
+   '<p class="quote">Run miles 1–6 at 9:15–9:20 to protect your quads on the early declines, then hold 9:05–9:09 along the Silverado Trail and finish strong in Napa.</p>'+
+   kv([["Course","Calistoga → Napa","Point-to-point, net −350 ft, rolling hills"],["Weather","42°F start · 58°F finish","Start in throwaway layers; hydrate early despite the chill"],["Miles 7–20","Silverado Trail cruise","Exposed vineyard rollers, possible crosswind. Gel every 30–35 min."]]);
+  const zones='<div class="tbl-wrap"><table><thead><tr><th>Zone</th><th>Pace</th><th>Per km</th><th>% HRmax</th><th>BPM</th><th>Purpose</th></tr></thead><tbody>'+
+   ZONES.map(z=>'<tr><td><span class="zone-cell"><i style="background:var(--z'+z.n+')"></i>Z'+z.n+' '+z.name+'</span></td><td style="white-space:nowrap">'+z.pace+'</td><td style="white-space:nowrap">'+z.km+'</td><td>'+z.pct+'</td><td style="white-space:nowrap">'+z.hr+'</td><td>'+z.purpose+'</td></tr>').join("")+'</tbody></table></div>';
+  const str='<p class="muted">Every Friday, before the Saturday long run. That leaves 72 hours before Tuesday speed work. 25–30g protein within 45 minutes after.</p><div class="tbl-wrap"><table style="min-width:860px"><thead><tr><th>Exercise</th><th>Base (1–4)</th><th>Build (5–8)</th><th>Peak (9–11)</th><th>Taper (12–14)</th><th>Why for Napa</th></tr></thead><tbody>'+
+   STRENGTH.map(s=>'<tr><td><b>'+s[0]+'</b><br><span class="muted" style="font-size:12px">'+s[1]+'</span></td><td>'+s[2]+'</td><td>'+s[3]+'</td><td>'+s[4]+'</td><td>'+s[5]+'</td><td>'+s[6]+'</td></tr>').join("")+'</tbody></table></div>';
+  const macros=[["Rest & Friday strength","2,300–2,500","270–310g","145–160g","55–65g","2.8–3.2 L + 1,200 mg Na"],["Base & build (Wks 1–8)","2,400–2,700","330–370g","120–135g","65–75g","3.0–3.5 L + 1,500 mg Na"],["Peak & long runs (Wks 9–11)","2,800–3,200","420–500g","125–140g","60–70g","3.5–4.0 L + 2,000 mg Na"],["Taper (Wks 12–13)","2,200–2,500","300–350g","115–125g","55–65g","2.5–3.0 L + 1,200 mg Na"],["Carb-load (race Thu–Sat)","2,700–3,000","520–600g","85–100g","40–50g","3.0–3.5 L + 1,500 mg Na"]];
+  const meals=[["Pre-run","30–60 min before","White toast w/ honey or a ripe banana + 8 oz water. No fiber or dairy."],["Mid-run (>75 min)","Every 30–35 min","Maurten Gel 100, GU Liquid Energy or Clif Bloks, washed down with water."],["Post-run","Within 30–45 min","3:1–4:1 carb:protein. Whey shake w/ banana & oats, chocolate milk, Greek yogurt."],["Post-strength (Fri)","Within 30–45 min","25–30g protein (2.5–3g leucine) + banana, or Greek yogurt w/ honey & berries."],["Breakfast","1.5–2 h post-run","3 eggs/whites, avocado on sourdough, berries, coffee."],["Lunch","12:30–1:30 PM","Rice or quinoa bowl, grilled chicken, sweet potato, spinach, olive oil."],["Dinner","6:30–7:30 PM","Salmon or turkey, baked sweet potato, asparagus. Friday: white rice or pasta, chicken, marinara."],["Pre-bed","30–45 min before sleep","Greek yogurt or cottage cheese + tart cherry juice (20g casein)."]];
+  const nut=kv([["Daily baseline","2,400–2,700 kcal","Base & build days"],["Peak volume","2,800–3,200 kcal","60–65% carbs"],["Long-run fuel","50–60g carbs/hr","One gel every 30–35 min from minute 30"],["Sodium","500–700 mg/hr","SaltStick, Skratch, Nuun or LMNT"],["Fluids","16–24 oz/hr","3–5 oz every 15 min"],["Gut training","2 → 3 → 4 → 5 gels","Weeks 5, 7, 9, 10–11"]])+
+   '<div class="tbl-wrap"><table><thead><tr><th>Day type</th><th class="num">kcal</th><th class="num">Carbs</th><th class="num">Protein</th><th class="num">Fat</th><th>Hydration</th></tr></thead><tbody>'+
+   macros.map(r=>'<tr><td><b>'+r[0]+'</b></td><td class="num">'+r[1]+'</td><td class="num">'+r[2]+'</td><td class="num">'+r[3]+'</td><td class="num">'+r[4]+'</td><td>'+r[5]+'</td></tr>').join("")+'</tbody></table></div>'+
+   '<div class="tbl-wrap"><table><thead><tr><th>Meal</th><th>When</th><th>What</th></tr></thead><tbody>'+meals.map(r=>'<tr><td><b>'+r[0]+'</b></td><td style="white-space:nowrap">'+r[1]+'</td><td>'+r[2]+'</td></tr>').join("")+'</tbody></table></div>'+
+   '<p class="quote">If your stomach feels sloshy, hold off 15 minutes, sip plain water and ease off 10–15 sec/mi. Ginger chews, Tums or flat Coke late in the race.</p>'+
+   '<p class="quote">Nothing new on race day. Test every gel, chew and pre-run meal at least twice on Saturday long runs, especially Weeks 9–11.</p>';
+  const rd='<div class="race-tl">'+RACEDAY.map(r=>'<div class="rt"><div><b>'+r[0]+'</b><span>'+r[1]+'</span></div><div><p>'+r[2]+'</p><p class="pace">'+r[3]+'</p></div></div>').join("")+'</div>';
+  const bk='<p class="muted">Progress is saved in this browser only. To move it to another device, copy the backup here and paste it into the same box there, then choose Restore.</p>'+
+   '<div class="btns"><button type="button" class="btn" id="bk-copy">Copy backup</button><button type="button" class="btn ghost" id="bk-restore">Restore from box</button><label class="btn ghost" style="display:inline-flex;align-items:center" for="bk-file">Restore from file</label><input type="file" id="bk-file" accept="application/json,.json,.txt" hidden><button type="button" class="btn danger" id="bk-reset">Reset progress</button></div>'+
+   '<textarea id="backup-text" aria-label="Backup data" spellcheck="false"></textarea><div class="msg" id="bk-msg" aria-live="polite"></div>';
+  $("#main").innerHTML='<section class="view"><div><div class="sec-head"><div><span class="eyebrow">Athlete, course & fuel</span><h2>The Runner</h2></div></div><div class="acc" style="border-top:0">'+
+   box("m-profile","Profile & course",profile,true)+box("m-zones","Pace & heart rate zones",zones)+box("m-strength","Friday strength",str)+box("m-fuel","Nutrition & fueling",nut)+box("m-race","Race-day timeline",rd)+box("m-backup","Backup & restore",bk)+
+   '</div></div></section>';
+  const ta=$("#backup-text"),msg=$("#bk-msg");ta.value=JSON.stringify(LOG);
+  $("#bk-copy").onclick=()=>{ta.value=JSON.stringify(LOG);const fb=()=>{ta.focus();ta.select();msg.textContent="Backup selected. Copy it with ⌘C or Ctrl+C."};
+    try{navigator.clipboard.writeText(ta.value).then(()=>msg.textContent="Backup copied to clipboard.",fb)}catch(e){fb()}};
+  function restore(txt){try{const o=JSON.parse(txt);if(!o||typeof o!=="object"||Array.isArray(o))throw 0;LOG=o;const r=persist();msg.textContent=(r?"Restored ":"Restored for this visit only (storage blocked): ")+Object.keys(o).length+" days."}catch(e){msg.textContent="That doesn't look like a backup. Paste the full text from Copy backup."}}
+  $("#bk-restore").onclick=()=>restore(ta.value);
+  $("#bk-file").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{ta.value=r.result;restore(r.result)};r.readAsText(f)};
+  let armed=false;$("#bk-reset").onclick=e=>{if(!armed){armed=true;e.target.textContent="Tap again to erase all";msg.textContent="This erases every logged day on this device.";setTimeout(()=>{armed=false;e.target.textContent="Reset progress"},4000);return}
+    LOG={};persist();ta.value="{}";armed=false;e.target.textContent="Reset progress";msg.textContent="Progress erased."};
+}
+
+/* ---------- Sheet ---------- */
+let sheetIdx=null,lastFocus=null;
+function openSheet(i){sheetIdx=clampIdx(i);const d=DAYS[sheetIdx],f=fuel(d);lastFocus=document.activeElement;
+  $("#sh-eyebrow").textContent=fmtDate(d.date,true)+" · Wk "+d.week;
+  $("#sh-prev").disabled=sheetIdx===0;$("#sh-next").disabled=sheetIdx===DAYS.length-1;
+  $("#sh-body").innerHTML='<h2>'+esc(d.cat)+'</h2>'+(d.miles?'<div class="bigmiles"><span class="n">'+fmtMi(d.miles)+'</span><span class="u">miles</span></div>':"")+
+   '<div class="chips">'+zoneChips(d)+'<span class="chip">'+esc(d.gear)+'</span></div><p>'+esc(d.desc)+'</p>'+
+   '<div class="note"><span class="eyebrow">Coach</span><span>'+esc(d.note)+'</span></div>'+logForm("s",d)+
+   '<div class="fuel"><span class="eyebrow">Fuel</span><h3>'+esc(f.t)+'</h3><ul>'+f.l.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></div>';
+  bindLog("s",d,()=>{});
+  const sc=$("#scrim"),sh=$("#sheet");sc.hidden=false;sh.hidden=false;
+  requestAnimationFrame(()=>{sc.classList.add("show");sh.classList.add("show")});
+  $("#sh-body").scrollTop=0;$("#sh-close").focus({preventScroll:true});document.body.style.overflow="hidden"}
+function closeSheet(){if(sheetIdx===null)return;sheetIdx=null;const sc=$("#scrim"),sh=$("#sheet");sc.classList.remove("show");sh.classList.remove("show");
+  document.body.style.overflow="";setTimeout(()=>{sc.hidden=true;sh.hidden=true},230);render();if(lastFocus&&document.contains(lastFocus))lastFocus.focus({preventScroll:true})}
+$("#sh-close").onclick=closeSheet;$("#scrim").onclick=closeSheet;
+$("#sh-prev").onclick=()=>openSheet(sheetIdx-1);$("#sh-next").onclick=()=>openSheet(sheetIdx+1);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
+function bindRows(){document.querySelectorAll("#main [data-day]").forEach(b=>b.addEventListener("click",()=>openSheet(+b.dataset.day)))}
+
+/* ---------- Router & theme ---------- */
+const VIEWS={today:renderToday,week:renderWeek,calendar:renderCalendar,plan:renderPlan,me:renderMe};
+function route(){const h=(location.hash||"").slice(1);return VIEWS[h]?h:"today"}
+let lastRoute=null;
+function render(){const r=route();document.querySelectorAll("nav.tabs a").forEach(a=>{if(a.dataset.v===r)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  const y=window.scrollY;VIEWS[r]();if(r!==lastRoute)window.scrollTo(0,0);else window.scrollTo(0,y);lastRoute=r}
+window.addEventListener("hashchange",()=>{closeSheetSilently();render()});
+function closeSheetSilently(){if(sheetIdx===null)return;sheetIdx=null;$("#scrim").classList.remove("show");$("#sheet").classList.remove("show");document.body.style.overflow="";$("#scrim").hidden=true;$("#sheet").hidden=true}
+
+const root=document.documentElement;
+try{const th=localStorage.getItem("napa27.theme");if(th==="dark"||th==="light")root.setAttribute("data-theme",th)}catch(e){}
+$("#theme-btn").onclick=()=>{const cur=root.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
+  const nx=cur==="dark"?"light":"dark";root.setAttribute("data-theme",nx);try{localStorage.setItem("napa27.theme",nx)}catch(e){}};
+
+// Re-render at midnight / when returning to the tab so "today" stays current
+let lastDay=iso(todayDate());
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&iso(todayDate())!==lastDay){lastDay=iso(todayDate());viewIdx=null;calMonth=null;render()}});
+
+render();
+})();
+</script>
